@@ -111,7 +111,7 @@ const FOODS=[{e:'🍫',p:1,c:'#8b4a2b'},{e:'🍰',p:3,c:'#ff8fb1'},{e:'🥤',p:5
 const FS=FOODS.map(f=>{try{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.font='76px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(f.e,48,52);return c}catch(e){return null}});
 const OB=[{w:84,h:84},{w:66,h:92},{w:124,h:72},{w:60,h:76},{w:64,h:96},{w:90,h:62},{w:90,h:76},{w:56,h:104},{w:84,h:80},{w:62,h:96}];
 const ZT=[[0,1,2,3],[4,5,4,5],[6,7,6,7],[8,9,8,9]],ZN=['پارت ۱: خیابان و شهر','پارت ۲: کویر','پارت ۳: ساحل و دریا','پارت ۴: فضا'];
-const pickFood=()=>{const r=Math.random()*100;return r<58?0:r<85?1:r<96?2:3};
+const pickFood=()=>{const r=Math.random()*100;return r<50?0:r<77?1:r<90?2:3};
 /* ---------- image ---------- */
 const img=new Image();
 img.onload=()=>{ready=true;const b=$('bstart');b.disabled=false;b.textContent='شروع بازی'};
@@ -142,7 +142,7 @@ function show(id){ovs.forEach(o=>$(o).classList.toggle('on',o===id));$('hud').st
 let cache={};
 function hud(){const v='×'+(speed/V0).toLocaleString('fa-IR',{minimumFractionDigits:1,maximumFractionDigits:1});
  const a=fa(score),b=fa(Math.max(best,score));
- if(cache.a!==a){cache.a=a;$('hs').textContent=a}if(cache.b!==b){cache.b=b;$('hb').textContent=b}if(cache.v!==v){cache.v=v;$('hv').textContent=v}const rv=rage>0;if(cache.r!==rv){cache.r=rv;$('rage').classList.toggle('on',rv)}if(rv)$('rgb').style.width=(rage/4*100)+'%'}
+ if(cache.a!==a){cache.a=a;$('hs').textContent=a}if(cache.b!==b){cache.b=b;$('hb').textContent=b}if(cache.v!==v){cache.v=v;$('hv').textContent=v}const rv=rage>0;if(cache.r!==rv){cache.r=rv;$('rage').classList.toggle('on',rv)}if(rv)$('rgb').style.width=(rage/10*100)+'%'}
 let wl=null;function lock(on){try{if(on&&navigator.wakeLock){navigator.wakeLock.request('screen').then(l=>{wl=l}).catch(()=>{})}else if(wl){wl.release().catch(()=>{});wl=null}}catch(e){}}
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 /* ---------- flow ---------- */
@@ -154,7 +154,7 @@ function resume(){if(state!=='paused')return;state='playing';last=performance.no
 function toMenu(){state='menu';music(false);reset();$('mb').textContent=fa(best);show('menu')}
 function toast(x,d){const e=$('toast');e.textContent=x;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),(d||2.6)*1000)}
 function hudP(){$('hp').textContent=fa(streak)+'/۵';$('hz').classList.toggle('hot',streak>0)}
-function startRage(){rage=4;rainT=0;rk=Math.max(rk,.02);items=items.filter(o=>{if(o.k!=='ob')return true;burst(o.x+o.w/2,footY(o.lane)-o.h/2,'#ff8a1f',10);return false});sfx('rage');vib([40,30,90])}
+function startRage(){rage=10;rainT=0;rk=Math.max(rk,.02);items=items.filter(o=>{if(o.k!=='ob')return true;burst(o.x+o.w/2,footY(o.lane)-o.h/2,'#ff8a1f',10);return false});sfx('rage');vib([40,30,90])}
 function die(){state='over';rage=0;rk=0;$('rage').classList.remove('on');overAt=performance.now();music(false);lock(false);vib(90);shake=.5;sfx('hit');setTimeout(()=>sfx('over'),250);
  burst(PX(),py-90,'#ff5a4d',18);burst(PX(),py-90,'#ffcf33',12);
  if(score>best){best=score;newRec=true;store.set('pedram_best',String(best))}
@@ -174,7 +174,7 @@ function spawn(){
  const gp=gap*speed+120;nextD=gp;
  if(Math.random()<.7){const l=Math.floor(Math.random()*3),f=pickFood();if(f===0&&Math.random()<.4)for(let i=0;i<3;i++)addFood(x+gp*.5+i*70,l,0);else addFood(x+gp*.5,l,f)}}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=120+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:.6,m:.6,s:3+Math.random()*5,c})}}
-function eat(o,i){const f=FOODS[o.f];items.splice(i,1);score+=f.p;eatT=EAT;vib(12);sfx('eat',o.f);if(rage<=0){if(o.f===3){streak++;if(streak>=5)startRage()}else streak=0}hudP();
+function eat(o,i){const f=FOODS[o.f];items.splice(i,1);score+=f.p;eatT=EAT;vib(12);sfx('eat',o.f);if(rage<=0&&o.f===3){streak++;if(streak>=5)startRage()}hudP();
  burst(o.x,footY(o.lane)-40,f.c,16);burst(o.x,footY(o.lane)-40,'#fff',6);
  pops.push({x:PX()+30,y:py-200,l:.9,m:.9,txt:'+'+fa(f.p),c:f.c});hud()}
 /* ---------- update ---------- */
